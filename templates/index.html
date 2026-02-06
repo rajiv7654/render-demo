@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Cybersecurity Threat Detection</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: #e5e7eb;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 50px auto;
+            background: #020617;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.6);
+        }
+
+        h1 {
+            text-align: center;
+            color: #38bdf8;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            background: #020617;
+            border: 1px solid #334155;
+            color: #e5e7eb;
+            border-radius: 5px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 12px;
+            background: #2563eb;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #020617;
+            border-left: 5px solid #38bdf8;
+            display: none;
+        }
+
+        .critical { border-color: #dc2626; }
+        .high { border-color: #f97316; }
+        .medium { border-color: #facc15; }
+        .low { border-color: #22c55e; }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>AI Cybersecurity Threat Detection</h1>
+
+    <label>Login Hour (0–23)</label>
+    <input type="number" id="login_hour" min="0" max="23">
+
+    <label>Failed Login Attempts</label>
+    <input type="number" id="failed_logins" min="0">
+
+    <label>Files Accessed</label>
+    <input type="number" id="files_accessed" min="0">
+
+    <label>Admin Commands Used</label>
+    <input type="number" id="admin_commands" min="0">
+
+    <button onclick="analyze()">Analyze Activity</button>
+
+    <div class="result" id="resultBox">
+        <h3>Analysis Result</h3>
+        <p><strong>Attack Type:</strong> <span id="attack_type"></span></p>
+        <p><strong>Confidence:</strong> <span id="confidence"></span></p>
+        <p><strong>Risk Score:</strong> <span id="risk_score"></span></p>
+        <p><strong>Alert Level:</strong> <span id="alert_level"></span></p>
+    </div>
+
+    <div class="footer">
+        Phase-2 AI Cybersecurity System | UEBA + Attack Classification
+    </div>
+</div>
+
+<script>
+    async function analyze() {
+        const data = {
+            login_hour: Number(document.getElementById("login_hour").value),
+            failed_logins: Number(document.getElementById("failed_logins").value),
+            files_accessed: Number(document.getElementById("files_accessed").value),
+            admin_commands: Number(document.getElementById("admin_commands").value)
+        };
+
+        const response = await fetch("/predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        const box = document.getElementById("resultBox");
+        box.style.display = "block";
+        box.className = "result " + result.alert_level.toLowerCase();
+
+        document.getElementById("attack_type").innerText = result.attack_type;
+        document.getElementById("confidence").innerText = result.attack_confidence;
+        document.getElementById("risk_score").innerText = result.risk_score;
+        document.getElementById("alert_level").innerText = result.alert_level;
+    }
+</script>
+
+</body>
+</html>
